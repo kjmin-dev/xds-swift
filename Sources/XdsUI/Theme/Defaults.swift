@@ -1,0 +1,328 @@
+// Layer 6 of the library's customization (docs/library.md): the variant, size, tone, shape,
+// ratio or layout a component takes when the app passes none. The web libraries', React Native's,
+// Compose's, GPUI's and Flutter's `Defaults` cover the same components and options.
+
+import SwiftUI
+
+/// The defaults of an `XdsAvatar`.
+public struct AvatarDefaults: Sendable, Equatable {
+    public var size: AvatarSize?
+    public init(size: AvatarSize? = nil) {
+        self.size = size
+    }
+}
+
+/// The defaults of an `XdsAvatarStack`.
+public struct AvatarStackDefaults: Sendable, Equatable {
+    public var size: AvatarSize?
+    public init(size: AvatarSize? = nil) {
+        self.size = size
+    }
+}
+
+/// The defaults of an `XdsBadge`.
+public struct BadgeDefaults: Sendable, Equatable {
+    public var tone: BadgeTone?
+    public init(tone: BadgeTone? = nil) {
+        self.tone = tone
+    }
+}
+
+/// The defaults of an `XdsBanner`.
+public struct BannerDefaults: Sendable, Equatable {
+    public var tone: BannerTone?
+    public init(tone: BannerTone? = nil) {
+        self.tone = tone
+    }
+}
+
+/// The defaults of an `XdsButton`.
+public struct ButtonDefaults: Sendable, Equatable {
+    public var variant: ButtonVariant?
+    public var size: ControlSize?
+    internal var customVariant: CustomButtonVariant?
+
+    public func resolvedVariant() -> ButtonVariantStyle? {
+        if let customVariant { return .custom(customVariant) }
+        return variant.map(ButtonVariantStyle.builtIn)
+    }
+
+    public init(variant: ButtonVariant? = nil, size: ControlSize? = nil) {
+        self.variant = variant
+        self.size = size
+        self.customVariant = nil
+    }
+
+    public init(variant: CustomButtonVariant, size: ControlSize? = nil) {
+        self.variant = nil
+        self.size = size
+        self.customVariant = variant
+    }
+
+    public init(variant: ButtonVariantStyle, size: ControlSize? = nil) {
+        switch variant {
+        case .builtIn(let builtIn):
+            self.variant = builtIn
+            self.customVariant = nil
+        case .custom(let custom):
+            self.variant = nil
+            self.customVariant = custom
+        }
+        self.size = size
+    }
+
+    internal func merging(_ inner: ButtonDefaults) -> ButtonDefaults {
+        let mergedSize = inner.size ?? size
+        if let custom = inner.customVariant {
+            return ButtonDefaults(variant: custom, size: mergedSize)
+        }
+        if let builtIn = inner.variant {
+            return ButtonDefaults(variant: builtIn, size: mergedSize)
+        }
+        if let outerCustom = customVariant {
+            return ButtonDefaults(variant: outerCustom, size: mergedSize)
+        }
+        return ButtonDefaults(variant: variant, size: mergedSize)
+    }
+}
+
+/// The defaults of an `XdsIcon`.
+public struct IconDefaults: Sendable, Equatable {
+    public var size: IconSize?
+    public init(size: IconSize? = nil) {
+        self.size = size
+    }
+}
+
+/// The defaults of an `XdsIconButton`.
+public struct IconButtonDefaults: Sendable, Equatable {
+    public var variant: ButtonVariant?
+    public var size: ControlSize?
+    internal var customVariant: CustomButtonVariant?
+
+    public func resolvedVariant() -> ButtonVariantStyle? {
+        if let customVariant { return .custom(customVariant) }
+        return variant.map(ButtonVariantStyle.builtIn)
+    }
+
+    public init(variant: ButtonVariant? = nil, size: ControlSize? = nil) {
+        self.variant = variant
+        self.size = size
+        self.customVariant = nil
+    }
+
+    public init(variant: CustomButtonVariant, size: ControlSize? = nil) {
+        self.variant = nil
+        self.size = size
+        self.customVariant = variant
+    }
+
+    public init(variant: ButtonVariantStyle, size: ControlSize? = nil) {
+        switch variant {
+        case .builtIn(let builtIn):
+            self.variant = builtIn
+            self.customVariant = nil
+        case .custom(let custom):
+            self.variant = nil
+            self.customVariant = custom
+        }
+        self.size = size
+    }
+
+    internal func merging(_ inner: IconButtonDefaults) -> IconButtonDefaults {
+        let mergedSize = inner.size ?? size
+        if let custom = inner.customVariant {
+            return IconButtonDefaults(variant: custom, size: mergedSize)
+        }
+        if let builtIn = inner.variant {
+            return IconButtonDefaults(variant: builtIn, size: mergedSize)
+        }
+        if let outerCustom = customVariant {
+            return IconButtonDefaults(variant: outerCustom, size: mergedSize)
+        }
+        return IconButtonDefaults(variant: variant, size: mergedSize)
+    }
+}
+
+/// The defaults of an `XdsMediaCard`.
+public struct MediaCardDefaults: Sendable, Equatable {
+    public var layout: MediaLayout?
+    public init(layout: MediaLayout? = nil) {
+        self.layout = layout
+    }
+}
+
+/// The defaults of an `XdsProgressRing`.
+public struct ProgressRingDefaults: Sendable, Equatable {
+    public var size: ProgressRingSize?
+    public init(size: ProgressRingSize? = nil) {
+        self.size = size
+    }
+}
+
+/// The defaults of an `XdsRating`.
+public struct RatingDefaults: Sendable, Equatable {
+    public var size: ControlSize?
+    public init(size: ControlSize? = nil) {
+        self.size = size
+    }
+}
+
+public struct StepsDefaults: Sendable, Equatable {
+    public var layout: StepsLayout?
+    public init(layout: StepsLayout? = nil) {
+        self.layout = layout
+    }
+}
+
+/// The defaults of an `XdsSkeleton`.
+public struct SkeletonDefaults: Sendable, Equatable {
+    public var shape: SkeletonShape?
+    public init(shape: SkeletonShape? = nil) {
+        self.shape = shape
+    }
+}
+
+/// The defaults of an `XdsSpinner`.
+public struct SpinnerDefaults: Sendable, Equatable {
+    public var size: ControlSize?
+    public init(size: ControlSize? = nil) {
+        self.size = size
+    }
+}
+
+/// The defaults of an `XdsText`.
+public struct TextDefaults: Sendable, Equatable {
+    public var variant: TextVariant?
+    public var tone: TextTone?
+    public init(variant: TextVariant? = nil, tone: TextTone? = nil) {
+        self.variant = variant
+        self.tone = tone
+    }
+}
+
+/// The defaults of an `XdsThumbnail`.
+public struct ThumbnailDefaults: Sendable, Equatable {
+    public var ratio: ThumbnailRatio?
+    public init(ratio: ThumbnailRatio? = nil) {
+        self.ratio = ratio
+    }
+}
+
+/// The defaults of an `XdsToggleGroup`.
+public struct ToggleGroupDefaults: Sendable, Equatable {
+    public var size: ControlSize?
+    public init(size: ControlSize? = nil) {
+        self.size = size
+    }
+}
+
+/// What the components inside `XdsDefaults` take for an option they are given no value for.
+/// Any field left `nil` keeps the value of the enclosing `XdsDefaults`, or the component's own default.
+public struct ComponentDefaults: Sendable, Equatable {
+    // keep-sorted start
+    public var avatar: AvatarDefaults
+    public var avatarStack: AvatarStackDefaults
+    public var badge: BadgeDefaults
+    public var banner: BannerDefaults
+    public var button: ButtonDefaults
+    public var icon: IconDefaults
+    public var iconButton: IconButtonDefaults
+    public var mediaCard: MediaCardDefaults
+    public var progressRing: ProgressRingDefaults
+    public var rating: RatingDefaults
+    public var skeleton: SkeletonDefaults
+    public var spinner: SpinnerDefaults
+    public var steps: StepsDefaults
+    public var text: TextDefaults
+    public var thumbnail: ThumbnailDefaults
+    public var toggleGroup: ToggleGroupDefaults
+    // keep-sorted end
+
+    public init(
+        // keep-sorted start
+        avatar: AvatarDefaults = AvatarDefaults(),
+        avatarStack: AvatarStackDefaults = AvatarStackDefaults(),
+        badge: BadgeDefaults = BadgeDefaults(),
+        banner: BannerDefaults = BannerDefaults(),
+        button: ButtonDefaults = ButtonDefaults(),
+        icon: IconDefaults = IconDefaults(),
+        iconButton: IconButtonDefaults = IconButtonDefaults(),
+        mediaCard: MediaCardDefaults = MediaCardDefaults(),
+        progressRing: ProgressRingDefaults = ProgressRingDefaults(),
+        rating: RatingDefaults = RatingDefaults(),
+        skeleton: SkeletonDefaults = SkeletonDefaults(),
+        spinner: SpinnerDefaults = SpinnerDefaults(),
+        steps: StepsDefaults = StepsDefaults(),
+        text: TextDefaults = TextDefaults(),
+        thumbnail: ThumbnailDefaults = ThumbnailDefaults(),
+        toggleGroup: ToggleGroupDefaults = ToggleGroupDefaults()
+        // keep-sorted end
+    ) {
+        self.avatar = avatar
+        self.avatarStack = avatarStack
+        self.badge = badge
+        self.banner = banner
+        self.button = button
+        self.icon = icon
+        self.iconButton = iconButton
+        self.mediaCard = mediaCard
+        self.progressRing = progressRing
+        self.rating = rating
+        self.skeleton = skeleton
+        self.spinner = spinner
+        self.steps = steps
+        self.text = text
+        self.thumbnail = thumbnail
+        self.toggleGroup = toggleGroup
+    }
+
+    /// Returns these defaults with every non-nil option from `inner` overriding this one's.
+    public func merging(_ inner: ComponentDefaults) -> ComponentDefaults {
+        ComponentDefaults(
+            avatar: AvatarDefaults(size: inner.avatar.size ?? avatar.size),
+            avatarStack: AvatarStackDefaults(size: inner.avatarStack.size ?? avatarStack.size),
+            badge: BadgeDefaults(tone: inner.badge.tone ?? badge.tone),
+            banner: BannerDefaults(tone: inner.banner.tone ?? banner.tone),
+            button: button.merging(inner.button),
+            icon: IconDefaults(size: inner.icon.size ?? icon.size),
+            iconButton: iconButton.merging(inner.iconButton),
+            mediaCard: MediaCardDefaults(layout: inner.mediaCard.layout ?? mediaCard.layout),
+            progressRing: ProgressRingDefaults(size: inner.progressRing.size ?? progressRing.size),
+            rating: RatingDefaults(size: inner.rating.size ?? rating.size),
+            skeleton: SkeletonDefaults(shape: inner.skeleton.shape ?? skeleton.shape),
+            spinner: SpinnerDefaults(size: inner.spinner.size ?? spinner.size),
+            steps: StepsDefaults(layout: inner.steps.layout ?? steps.layout),
+            text: TextDefaults(
+                variant: inner.text.variant ?? text.variant,
+                tone: inner.text.tone ?? text.tone
+            ),
+            thumbnail: ThumbnailDefaults(ratio: inner.thumbnail.ratio ?? thumbnail.ratio),
+            toggleGroup: ToggleGroupDefaults(size: inner.toggleGroup.size ?? toggleGroup.size)
+        )
+    }
+}
+
+/// Provides component option defaults to its subtree, merging with any outer `XdsDefaults`.
+public struct XdsDefaults<Content: View>: View {
+    private let value: ComponentDefaults
+    private let content: Content
+
+    @Environment(\.xdsDefaults) private var outer
+
+    public init(_ value: ComponentDefaults, @ViewBuilder content: () -> Content) {
+        self.value = value
+        self.content = content()
+    }
+
+    public var body: some View {
+        content.environment(\.xdsDefaults, outer.merging(value))
+    }
+}
+
+public extension View {
+    /// Applies component defaults to this view subtree, merging with any outer defaults.
+    func xdsDefaults(_ defaults: ComponentDefaults) -> some View {
+        XdsDefaults(defaults) { self }
+    }
+}

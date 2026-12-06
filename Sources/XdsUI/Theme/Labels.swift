@@ -1,0 +1,357 @@
+// The names the components give their own parts, in the app's language: a sheet's close action,
+// a top bar's back button, a banner's dismiss button. Every xds client shares the same keys and
+// English defaults from `labels` in design/components.json.
+
+import SwiftUI
+
+/// Partial label overrides provided to `XdsLabels`. Any nil field inherits from enclosing scopes.
+public struct ComponentLabels: Sendable, Equatable {
+    // keep-sorted start
+    public var back: String?
+    public var breadcrumb: String?
+    public var browseFiles: String?
+    public var clear: String?
+    public var close: String?
+    public var collapse: String?
+    public var colorArea: String?
+    public var decrement: String?
+    public var dismiss: String?
+    public var done: String?
+    public var dropFiles: String?
+    public var end: String?
+    public var expand: String?
+    public var hexColor: String?
+    public var hue: String?
+    public var increment: String?
+    public var nextMonth: String?
+    public var nextPage: String?
+    public var nextSlide: String?
+    public var noMatches: String?
+    public var pagination: String?
+    public var pinDigit: String?
+    public var previousMonth: String?
+    public var previousPage: String?
+    public var previousSlide: String?
+    public var removeItem: String?
+    public var resizePane: String?
+    public var sortedAscending: String?
+    public var sortedDescending: String?
+    public var start: String?
+    public var stepCompleted: String?
+    // keep-sorted end
+
+    public init(
+        // keep-sorted start
+        back: String? = nil,
+        breadcrumb: String? = nil,
+        browseFiles: String? = nil,
+        clear: String? = nil,
+        close: String? = nil,
+        collapse: String? = nil,
+        colorArea: String? = nil,
+        decrement: String? = nil,
+        dismiss: String? = nil,
+        done: String? = nil,
+        dropFiles: String? = nil,
+        end: String? = nil,
+        expand: String? = nil,
+        hexColor: String? = nil,
+        hue: String? = nil,
+        increment: String? = nil,
+        nextMonth: String? = nil,
+        nextPage: String? = nil,
+        nextSlide: String? = nil,
+        noMatches: String? = nil,
+        pagination: String? = nil,
+        pinDigit: String? = nil,
+        previousMonth: String? = nil,
+        previousPage: String? = nil,
+        previousSlide: String? = nil,
+        removeItem: String? = nil,
+        resizePane: String? = nil,
+        sortedAscending: String? = nil,
+        sortedDescending: String? = nil,
+        start: String? = nil,
+        stepCompleted: String? = nil
+        // keep-sorted end
+    ) {
+        self.back = back
+        self.breadcrumb = breadcrumb
+        self.browseFiles = browseFiles
+        self.clear = clear
+        self.close = close
+        self.decrement = decrement
+        self.dismiss = dismiss
+        self.done = done
+        self.dropFiles = dropFiles
+        self.end = end
+        self.increment = increment
+        self.nextMonth = nextMonth
+        self.expand = expand
+        self.collapse = collapse
+        self.resizePane = resizePane
+        self.previousSlide = previousSlide
+        self.nextSlide = nextSlide
+        self.colorArea = colorArea
+        self.hue = hue
+        self.hexColor = hexColor
+        self.nextPage = nextPage
+        self.noMatches = noMatches
+        self.pagination = pagination
+        self.pinDigit = pinDigit
+        self.previousMonth = previousMonth
+        self.previousPage = previousPage
+        self.removeItem = removeItem
+        self.sortedAscending = sortedAscending
+        self.sortedDescending = sortedDescending
+        self.start = start
+        self.stepCompleted = stepCompleted
+    }
+}
+
+/// The resolved labels in effect, every key populated. Held to `design/components.json` by tests.
+public struct BuiltInLabels: Sendable, Equatable {
+    // keep-sorted start
+    public let back: String
+    public let breadcrumb: String
+    public let browseFiles: String
+    public let clear: String
+    public let close: String
+    public let collapse: String
+    public let colorArea: String
+    public let decrement: String
+    public let dismiss: String
+    public let done: String
+    public let dropFiles: String
+    public let end: String
+    public let expand: String
+    public let hexColor: String
+    public let hue: String
+    public let increment: String
+    public let nextMonth: String
+    public let nextPage: String
+    public let nextSlide: String
+    public let noMatches: String
+    public let pagination: String
+    public let pinDigit: String
+    public let previousMonth: String
+    public let previousPage: String
+    public let previousSlide: String
+    public let removeItem: String
+    public let resizePane: String
+    public let sortedAscending: String
+    public let sortedDescending: String
+    public let start: String
+    public let stepCompleted: String
+    // keep-sorted end
+
+    public init(
+        // keep-sorted start
+        back: String,
+        breadcrumb: String,
+        browseFiles: String,
+        clear: String,
+        close: String,
+        collapse: String,
+        colorArea: String,
+        decrement: String,
+        dismiss: String,
+        done: String,
+        dropFiles: String,
+        end: String,
+        expand: String,
+        hexColor: String,
+        hue: String,
+        increment: String,
+        nextMonth: String,
+        nextPage: String,
+        nextSlide: String,
+        noMatches: String,
+        pagination: String,
+        pinDigit: String,
+        previousMonth: String,
+        previousPage: String,
+        previousSlide: String,
+        removeItem: String,
+        resizePane: String,
+        sortedAscending: String,
+        sortedDescending: String,
+        start: String,
+        stepCompleted: String
+        // keep-sorted end
+    ) {
+        self.back = back
+        self.breadcrumb = breadcrumb
+        self.browseFiles = browseFiles
+        self.clear = clear
+        self.close = close
+        self.decrement = decrement
+        self.dismiss = dismiss
+        self.done = done
+        self.dropFiles = dropFiles
+        self.end = end
+        self.increment = increment
+        self.nextMonth = nextMonth
+        self.expand = expand
+        self.collapse = collapse
+        self.resizePane = resizePane
+        self.previousSlide = previousSlide
+        self.nextSlide = nextSlide
+        self.colorArea = colorArea
+        self.hue = hue
+        self.hexColor = hexColor
+        self.nextPage = nextPage
+        self.noMatches = noMatches
+        self.pagination = pagination
+        self.pinDigit = pinDigit
+        self.previousMonth = previousMonth
+        self.previousPage = previousPage
+        self.removeItem = removeItem
+        self.sortedAscending = sortedAscending
+        self.sortedDescending = sortedDescending
+        self.start = start
+        self.stepCompleted = stepCompleted
+    }
+
+    public static let english = BuiltInLabels(
+        // keep-sorted start
+        back: "Back",
+        breadcrumb: "Breadcrumb",
+        browseFiles: "Choose files",
+        clear: "Clear",
+        close: "Close",
+        collapse: "Collapse",
+        colorArea: "Color area",
+        decrement: "Decrease",
+        dismiss: "Dismiss",
+        done: "Done",
+        dropFiles: "Drop files here",
+        end: "End",
+        expand: "Expand",
+        hexColor: "Hex color",
+        hue: "Hue",
+        increment: "Increase",
+        nextMonth: "Next month",
+        nextPage: "Next page",
+        nextSlide: "Next slide",
+        noMatches: "No matches",
+        pagination: "Pagination",
+        pinDigit: "Digit {index} of {length}",
+        previousMonth: "Previous month",
+        previousPage: "Previous page",
+        previousSlide: "Previous slide",
+        removeItem: "Remove {name}",
+        resizePane: "Resize pane",
+        sortedAscending: "Sorted ascending",
+        sortedDescending: "Sorted descending",
+        start: "Start",
+        stepCompleted: "Completed"
+        // keep-sorted end
+    )
+
+    /// Formats `removeItem` replacing `{name}` with `name`.
+    public func formatRemoveItem(_ name: String) -> String {
+        removeItem.replacingOccurrences(of: "{name}", with: name)
+    }
+
+    /// The labels keyed by their names in `design/components.json`.
+    public var dictionary: [String: String] {
+        [
+            // keep-sorted start
+            "back": back,
+            "breadcrumb": breadcrumb,
+            "browseFiles": browseFiles,
+            "clear": clear,
+            "close": close,
+            "collapse": collapse,
+            "colorArea": colorArea,
+            "decrement": decrement,
+            "dismiss": dismiss,
+            "done": done,
+            "dropFiles": dropFiles,
+            "end": end,
+            "expand": expand,
+            "hexColor": hexColor,
+            "hue": hue,
+            "increment": increment,
+            "nextMonth": nextMonth,
+            "nextPage": nextPage,
+            "nextSlide": nextSlide,
+            "noMatches": noMatches,
+            "pagination": pagination,
+            "pinDigit": pinDigit,
+            "previousMonth": previousMonth,
+            "previousPage": previousPage,
+            "previousSlide": previousSlide,
+            "removeItem": removeItem,
+            "resizePane": resizePane,
+            "sortedAscending": sortedAscending,
+            "sortedDescending": sortedDescending,
+            "start": start,
+            "stepCompleted": stepCompleted,
+            // keep-sorted end
+        ]
+    }
+
+    public func merging(_ inner: ComponentLabels) -> BuiltInLabels {
+        BuiltInLabels(
+            // keep-sorted start
+            back: inner.back ?? back,
+            breadcrumb: inner.breadcrumb ?? breadcrumb,
+            browseFiles: inner.browseFiles ?? browseFiles,
+            clear: inner.clear ?? clear,
+            close: inner.close ?? close,
+            collapse: inner.collapse ?? collapse,
+            colorArea: inner.colorArea ?? colorArea,
+            decrement: inner.decrement ?? decrement,
+            dismiss: inner.dismiss ?? dismiss,
+            done: inner.done ?? done,
+            dropFiles: inner.dropFiles ?? dropFiles,
+            end: inner.end ?? end,
+            expand: inner.expand ?? expand,
+            hexColor: inner.hexColor ?? hexColor,
+            hue: inner.hue ?? hue,
+            increment: inner.increment ?? increment,
+            nextMonth: inner.nextMonth ?? nextMonth,
+            nextPage: inner.nextPage ?? nextPage,
+            nextSlide: inner.nextSlide ?? nextSlide,
+            noMatches: inner.noMatches ?? noMatches,
+            pagination: inner.pagination ?? pagination,
+            pinDigit: inner.pinDigit ?? pinDigit,
+            previousMonth: inner.previousMonth ?? previousMonth,
+            previousPage: inner.previousPage ?? previousPage,
+            previousSlide: inner.previousSlide ?? previousSlide,
+            removeItem: inner.removeItem ?? removeItem,
+            resizePane: inner.resizePane ?? resizePane,
+            sortedAscending: inner.sortedAscending ?? sortedAscending,
+            sortedDescending: inner.sortedDescending ?? sortedDescending,
+            start: inner.start ?? start,
+            stepCompleted: inner.stepCompleted ?? stepCompleted
+            // keep-sorted end
+        )
+    }
+}
+
+/// Provides localized built-in component labels to its subtree, merging with enclosing scopes.
+public struct XdsLabels<Content: View>: View {
+    private let value: ComponentLabels
+    private let content: Content
+
+    @Environment(\.xdsLabels) private var outer
+
+    public init(_ value: ComponentLabels, @ViewBuilder content: () -> Content) {
+        self.value = value
+        self.content = content()
+    }
+
+    public var body: some View {
+        content.environment(\.xdsLabels, outer.merging(value))
+    }
+}
+
+public extension View {
+    /// Applies built-in label overrides to this view subtree, merging with any outer labels.
+    func xdsLabels(_ labels: ComponentLabels) -> some View {
+        XdsLabels(labels) { self }
+    }
+}
