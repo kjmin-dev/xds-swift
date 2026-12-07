@@ -23,16 +23,78 @@ public struct AvatarStackDefaults: Sendable, Equatable {
 /// The defaults of an `XdsBadge`.
 public struct BadgeDefaults: Sendable, Equatable {
     public var tone: BadgeTone?
+    internal var customTone: CustomBadgeTone?
+
+    public func resolvedTone() -> BadgeToneStyle? {
+        if let customTone { return .custom(customTone) }
+        return tone.map(BadgeToneStyle.builtIn)
+    }
+
     public init(tone: BadgeTone? = nil) {
         self.tone = tone
+        self.customTone = nil
+    }
+
+    public init(tone: CustomBadgeTone) {
+        self.tone = nil
+        self.customTone = tone
+    }
+
+    public init(tone: BadgeToneStyle) {
+        switch tone {
+        case .builtIn(let builtIn):
+            self.tone = builtIn
+            self.customTone = nil
+        case .custom(let custom):
+            self.tone = nil
+            self.customTone = custom
+        }
+    }
+
+    internal func merging(_ inner: BadgeDefaults) -> BadgeDefaults {
+        if let custom = inner.customTone { return BadgeDefaults(tone: custom) }
+        if let builtIn = inner.tone { return BadgeDefaults(tone: builtIn) }
+        if let outerCustom = customTone { return BadgeDefaults(tone: outerCustom) }
+        return BadgeDefaults(tone: tone)
     }
 }
 
 /// The defaults of an `XdsBanner`.
 public struct BannerDefaults: Sendable, Equatable {
     public var tone: BannerTone?
+    internal var customTone: CustomBannerTone?
+
+    public func resolvedTone() -> BannerToneStyle? {
+        if let customTone { return .custom(customTone) }
+        return tone.map(BannerToneStyle.builtIn)
+    }
+
     public init(tone: BannerTone? = nil) {
         self.tone = tone
+        self.customTone = nil
+    }
+
+    public init(tone: CustomBannerTone) {
+        self.tone = nil
+        self.customTone = tone
+    }
+
+    public init(tone: BannerToneStyle) {
+        switch tone {
+        case .builtIn(let builtIn):
+            self.tone = builtIn
+            self.customTone = nil
+        case .custom(let custom):
+            self.tone = nil
+            self.customTone = custom
+        }
+    }
+
+    internal func merging(_ inner: BannerDefaults) -> BannerDefaults {
+        if let custom = inner.customTone { return BannerDefaults(tone: custom) }
+        if let builtIn = inner.tone { return BannerDefaults(tone: builtIn) }
+        if let outerCustom = customTone { return BannerDefaults(tone: outerCustom) }
+        return BannerDefaults(tone: tone)
     }
 }
 
@@ -195,9 +257,49 @@ public struct SpinnerDefaults: Sendable, Equatable {
 public struct TextDefaults: Sendable, Equatable {
     public var variant: TextVariant?
     public var tone: TextTone?
+    internal var customVariant: CustomTextVariant?
+
+    public func resolvedVariant() -> TextVariantStyle? {
+        if let customVariant { return .custom(customVariant) }
+        return variant.map(TextVariantStyle.builtIn)
+    }
+
     public init(variant: TextVariant? = nil, tone: TextTone? = nil) {
         self.variant = variant
         self.tone = tone
+        self.customVariant = nil
+    }
+
+    public init(variant: CustomTextVariant, tone: TextTone? = nil) {
+        self.variant = nil
+        self.tone = tone
+        self.customVariant = variant
+    }
+
+    public init(variant: TextVariantStyle, tone: TextTone? = nil) {
+        switch variant {
+        case .builtIn(let builtIn):
+            self.variant = builtIn
+            self.customVariant = nil
+        case .custom(let custom):
+            self.variant = nil
+            self.customVariant = custom
+        }
+        self.tone = tone
+    }
+
+    internal func merging(_ inner: TextDefaults) -> TextDefaults {
+        let mergedTone = inner.tone ?? tone
+        if let custom = inner.customVariant {
+            return TextDefaults(variant: custom, tone: mergedTone)
+        }
+        if let builtIn = inner.variant {
+            return TextDefaults(variant: builtIn, tone: mergedTone)
+        }
+        if let outerCustom = customVariant {
+            return TextDefaults(variant: outerCustom, tone: mergedTone)
+        }
+        return TextDefaults(variant: variant, tone: mergedTone)
     }
 }
 
@@ -282,8 +384,8 @@ public struct ComponentDefaults: Sendable, Equatable {
         ComponentDefaults(
             avatar: AvatarDefaults(size: inner.avatar.size ?? avatar.size),
             avatarStack: AvatarStackDefaults(size: inner.avatarStack.size ?? avatarStack.size),
-            badge: BadgeDefaults(tone: inner.badge.tone ?? badge.tone),
-            banner: BannerDefaults(tone: inner.banner.tone ?? banner.tone),
+            badge: badge.merging(inner.badge),
+            banner: banner.merging(inner.banner),
             button: button.merging(inner.button),
             icon: IconDefaults(size: inner.icon.size ?? icon.size),
             iconButton: iconButton.merging(inner.iconButton),
@@ -293,10 +395,7 @@ public struct ComponentDefaults: Sendable, Equatable {
             skeleton: SkeletonDefaults(shape: inner.skeleton.shape ?? skeleton.shape),
             spinner: SpinnerDefaults(size: inner.spinner.size ?? spinner.size),
             steps: StepsDefaults(layout: inner.steps.layout ?? steps.layout),
-            text: TextDefaults(
-                variant: inner.text.variant ?? text.variant,
-                tone: inner.text.tone ?? text.tone
-            ),
+            text: text.merging(inner.text),
             thumbnail: ThumbnailDefaults(ratio: inner.thumbnail.ratio ?? thumbnail.ratio),
             toggleGroup: ToggleGroupDefaults(size: inner.toggleGroup.size ?? toggleGroup.size)
         )
