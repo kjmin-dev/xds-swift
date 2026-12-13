@@ -2172,37 +2172,130 @@ public struct GlassTokens: Sendable, Equatable {
 /// A full set of token values: the colors of both modes, the sizes of both input devices and
 /// the shared values. `lightMore` and `darkMore` are the colors at more contrast, which the
 /// components draw when Increase Contrast is enabled; a theme without them keeps its colors.
+/// Backed by immutable heap storage so passing `ThemeTokens` through SwiftUI `@Environment`
+/// stays pointer-sized instead of copying ~40 KB of color and size tables on the stack.
 public struct ThemeTokens: Sendable, Equatable {
+    private final class Storage: Sendable, Equatable {
+        let light: ColorTokens
+        let dark: ColorTokens
+        let pointer: SizeTokens
+        let touch: SizeTokens
+        let space: SpaceTokens
+        let radius: RadiusTokens
+        let border: BorderTokens
+        let focus: FocusTokens
+        let font: FontTokens
+        let typography: TypographyTokens
+        let motion: MotionTokens
+        let shadow: ShadowTokens
+        let glass: GlassTokens
+        let pointerCompact: SizeTokens?
+        let touchCompact: SizeTokens?
+        let motionReduced: MotionTokens?
+        let lightMore: ColorTokens?
+        let darkMore: ColorTokens?
+
+        init(
+            light: ColorTokens,
+            dark: ColorTokens,
+            pointer: SizeTokens,
+            touch: SizeTokens,
+            space: SpaceTokens,
+            radius: RadiusTokens,
+            border: BorderTokens,
+            focus: FocusTokens,
+            font: FontTokens,
+            typography: TypographyTokens,
+            motion: MotionTokens,
+            shadow: ShadowTokens,
+            glass: GlassTokens,
+            pointerCompact: SizeTokens?,
+            touchCompact: SizeTokens?,
+            motionReduced: MotionTokens?,
+            lightMore: ColorTokens?,
+            darkMore: ColorTokens?
+        ) {
+            self.light = light
+            self.dark = dark
+            self.pointer = pointer
+            self.touch = touch
+            self.space = space
+            self.radius = radius
+            self.border = border
+            self.focus = focus
+            self.font = font
+            self.typography = typography
+            self.motion = motion
+            self.shadow = shadow
+            self.glass = glass
+            self.pointerCompact = pointerCompact
+            self.touchCompact = touchCompact
+            self.motionReduced = motionReduced
+            self.lightMore = lightMore
+            self.darkMore = darkMore
+        }
+
+        static func == (lhs: Storage, rhs: Storage) -> Bool {
+            if lhs === rhs { return true }
+            return lhs.light == rhs.light
+                && lhs.dark == rhs.dark
+                && lhs.pointer == rhs.pointer
+                && lhs.touch == rhs.touch
+                && lhs.space == rhs.space
+                && lhs.radius == rhs.radius
+                && lhs.border == rhs.border
+                && lhs.focus == rhs.focus
+                && lhs.font == rhs.font
+                && lhs.typography == rhs.typography
+                && lhs.motion == rhs.motion
+                && lhs.shadow == rhs.shadow
+                && lhs.glass == rhs.glass
+                && lhs.pointerCompact == rhs.pointerCompact
+                && lhs.touchCompact == rhs.touchCompact
+                && lhs.motionReduced == rhs.motionReduced
+                && lhs.lightMore == rhs.lightMore
+                && lhs.darkMore == rhs.darkMore
+        }
+    }
+
+    private let storage: Storage
+
     /// The colors of light mode.
-    public let light: ColorTokens
+    public var light: ColorTokens { storage.light }
     /// The colors of dark mode.
-    public let dark: ColorTokens
+    public var dark: ColorTokens { storage.dark }
     /// The sizes for a mouse or a trackpad.
-    public let pointer: SizeTokens
+    public var pointer: SizeTokens { storage.pointer }
     /// The sizes for fingers.
-    public let touch: SizeTokens
+    public var touch: SizeTokens { storage.touch }
     /// The `space` tokens.
-    public let space: SpaceTokens
+    public var space: SpaceTokens { storage.space }
     /// The `radius` tokens.
-    public let radius: RadiusTokens
+    public var radius: RadiusTokens { storage.radius }
     /// The `border` tokens.
-    public let border: BorderTokens
+    public var border: BorderTokens { storage.border }
     /// The `focus` tokens.
-    public let focus: FocusTokens
+    public var focus: FocusTokens { storage.focus }
     /// The `font` tokens.
-    public let font: FontTokens
+    public var font: FontTokens { storage.font }
     /// The `typography` tokens.
-    public let typography: TypographyTokens
+    public var typography: TypographyTokens { storage.typography }
     /// The `motion` tokens.
-    public let motion: MotionTokens
+    public var motion: MotionTokens { storage.motion }
     /// The `shadow` tokens.
-    public let shadow: ShadowTokens
+    public var shadow: ShadowTokens { storage.shadow }
     /// The `glass` tokens.
-    public let glass: GlassTokens
+    public var glass: GlassTokens { storage.glass }
+    /// The compact sizes for a mouse or a trackpad.
+    public var pointerCompact: SizeTokens? { storage.pointerCompact }
+    /// The compact sizes for fingers.
+    public var touchCompact: SizeTokens? { storage.touchCompact }
+    /// The motion tokens under reduced motion.
+    public var motionReduced: MotionTokens? { storage.motionReduced }
     /// The colors of light mode at more contrast.
-    public let lightMore: ColorTokens?
+    public var lightMore: ColorTokens? { storage.lightMore }
     /// The colors of dark mode at more contrast.
-    public let darkMore: ColorTokens?
+    public var darkMore: ColorTokens? { storage.darkMore }
 
     public init(
         light: ColorTokens,
@@ -2218,24 +2311,36 @@ public struct ThemeTokens: Sendable, Equatable {
         motion: MotionTokens,
         shadow: ShadowTokens,
         glass: GlassTokens,
+        pointerCompact: SizeTokens? = nil,
+        touchCompact: SizeTokens? = nil,
+        motionReduced: MotionTokens? = nil,
         lightMore: ColorTokens? = nil,
         darkMore: ColorTokens? = nil
     ) {
-        self.light = light
-        self.dark = dark
-        self.pointer = pointer
-        self.touch = touch
-        self.space = space
-        self.radius = radius
-        self.border = border
-        self.focus = focus
-        self.font = font
-        self.typography = typography
-        self.motion = motion
-        self.shadow = shadow
-        self.glass = glass
-        self.lightMore = lightMore
-        self.darkMore = darkMore
+        self.storage = Storage(
+            light: light,
+            dark: dark,
+            pointer: pointer,
+            touch: touch,
+            space: space,
+            radius: radius,
+            border: border,
+            focus: focus,
+            font: font,
+            typography: typography,
+            motion: motion,
+            shadow: shadow,
+            glass: glass,
+            pointerCompact: pointerCompact,
+            touchCompact: touchCompact,
+            motionReduced: motionReduced,
+            lightMore: lightMore,
+            darkMore: darkMore
+        )
+    }
+
+    public static func == (lhs: ThemeTokens, rhs: ThemeTokens) -> Bool {
+        lhs.storage == rhs.storage
     }
 
     /// The colors of a color scheme, at more contrast when `more` is true.
@@ -2248,12 +2353,17 @@ public struct ThemeTokens: Sendable, Equatable {
         }
     }
 
-    /// The sizes for an input device.
-    public func sizes(for input: Input) -> SizeTokens {
+    /// The sizes for an input device and density.
+    public func sizes(for input: Input, density: Density = .comfortable) -> SizeTokens {
         switch input {
-        case .pointer: pointer
-        case .touch: touch
+        case .pointer: density == .compact ? (pointerCompact ?? pointer) : pointer
+        case .touch: density == .compact ? (touchCompact ?? touch) : touch
         }
+    }
+
+    /// The motion tokens for the reduced-motion setting in effect.
+    public func motion(reduced: Bool) -> MotionTokens {
+        reduced ? (motionReduced ?? motion) : motion
     }
 }
 
@@ -3498,6 +3608,104 @@ public let defaultTheme = ThemeTokens(
         blur: 12,
         saturation: 1.8
     ),
+    pointerCompact: SizeTokens(
+        controlSm: 24,
+        controlMd: 30,
+        controlLg: 38,
+        targetMin: 24,
+        switchWidth: 36,
+        switchHeight: 20,
+        checkbox: 18,
+        radio: 18,
+        listRow: 32,
+        listRowCompact: 26,
+        bar: 40,
+        buttonRadius: 10,
+        iconXs: 12,
+        iconSm: 16,
+        iconMd: 20,
+        iconLg: 24,
+        iconXl: 32,
+        avatarSm: 24,
+        avatarMd: 32,
+        avatarLg: 40,
+        avatarXl: 56,
+        badge: 20,
+        chip: 26,
+        tab: 34,
+        countBadge: 18,
+        progress: 8,
+        progressRingSm: 24,
+        progressRingMd: 48,
+        progressRingLg: 64,
+        sliderTrack: 4,
+        sliderThumb: 16,
+        spinnerSm: 16,
+        spinnerMd: 24,
+        spinnerLg: 32,
+        dialog: 480,
+        toast: 480,
+        sidebar: 240,
+        sidebarRail: 72,
+        calendarDay: 30
+    ),
+    touchCompact: SizeTokens(
+        controlSm: 32,
+        controlMd: 40,
+        controlLg: 48,
+        targetMin: 48,
+        switchWidth: 52,
+        switchHeight: 32,
+        checkbox: 24,
+        radio: 24,
+        listRow: 42,
+        listRowCompact: 36,
+        bar: 48,
+        buttonRadius: 9999,
+        iconXs: 12,
+        iconSm: 16,
+        iconMd: 20,
+        iconLg: 24,
+        iconXl: 32,
+        avatarSm: 24,
+        avatarMd: 32,
+        avatarLg: 40,
+        avatarXl: 56,
+        badge: 22,
+        chip: 32,
+        tab: 42,
+        countBadge: 20,
+        progress: 8,
+        progressRingSm: 24,
+        progressRingMd: 48,
+        progressRingLg: 64,
+        sliderTrack: 4,
+        sliderThumb: 24,
+        spinnerSm: 16,
+        spinnerMd: 24,
+        spinnerLg: 32,
+        dialog: 480,
+        toast: 480,
+        sidebar: 240,
+        sidebarRail: 72,
+        calendarDay: 40
+    ),
+    motionReduced: MotionTokens(
+        durationFast: 0,
+        durationNormal: 0,
+        durationSlow: 0,
+        durationPulse: 0,
+        durationTooltipDelay: 0.5,
+        durationToast: 5,
+        easingStandard: CubicBezierToken(x1: 0.2, y1: 0, x2: 0, y2: 1),
+        easingEnter: CubicBezierToken(x1: 0, y1: 0, x2: 0, y2: 1),
+        easingExit: CubicBezierToken(x1: 0.3, y1: 0, x2: 1, y2: 1),
+        pressScale: 1,
+        springDefaultStiffness: 700,
+        springDefaultDamping: 0.9,
+        springFastStiffness: 1400,
+        springFastDamping: 0.9
+    ),
     lightMore: defaultThemeLightMoreColors,
     darkMore: defaultThemeDarkMoreColors
 )
@@ -3808,10 +4016,14 @@ public struct LabelPreset: Sendable, Equatable {
     public let back: String
     public let breadcrumb: String
     public let browseFiles: String
+    public let cancel: String
     public let clear: String
     public let close: String
     public let collapse: String
     public let colorArea: String
+    public let confirm: String
+    public let copied: String
+    public let copy: String
     public let decrement: String
     public let dismiss: String
     public let done: String
@@ -3831,7 +4043,10 @@ public struct LabelPreset: Sendable, Equatable {
     public let previousPage: String
     public let previousSlide: String
     public let removeItem: String
+    public let resizeColumn: String
     public let resizePane: String
+    public let selectAll: String
+    public let selectRow: String
     public let sortedAscending: String
     public let sortedDescending: String
     public let start: String
@@ -3841,10 +4056,14 @@ public struct LabelPreset: Sendable, Equatable {
         back: String,
         breadcrumb: String,
         browseFiles: String,
+        cancel: String,
         clear: String,
         close: String,
         collapse: String,
         colorArea: String,
+        confirm: String,
+        copied: String,
+        copy: String,
         decrement: String,
         dismiss: String,
         done: String,
@@ -3864,7 +4083,10 @@ public struct LabelPreset: Sendable, Equatable {
         previousPage: String,
         previousSlide: String,
         removeItem: String,
+        resizeColumn: String,
         resizePane: String,
+        selectAll: String,
+        selectRow: String,
         sortedAscending: String,
         sortedDescending: String,
         start: String,
@@ -3873,10 +4095,14 @@ public struct LabelPreset: Sendable, Equatable {
         self.back = back
         self.breadcrumb = breadcrumb
         self.browseFiles = browseFiles
+        self.cancel = cancel
         self.clear = clear
         self.close = close
         self.collapse = collapse
         self.colorArea = colorArea
+        self.confirm = confirm
+        self.copied = copied
+        self.copy = copy
         self.decrement = decrement
         self.dismiss = dismiss
         self.done = done
@@ -3896,7 +4122,10 @@ public struct LabelPreset: Sendable, Equatable {
         self.previousPage = previousPage
         self.previousSlide = previousSlide
         self.removeItem = removeItem
+        self.resizeColumn = resizeColumn
         self.resizePane = resizePane
+        self.selectAll = selectAll
+        self.selectRow = selectRow
         self.sortedAscending = sortedAscending
         self.sortedDescending = sortedDescending
         self.start = start
@@ -3937,10 +4166,14 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 back: "رجوع",
                 breadcrumb: "مسار التنقل",
                 browseFiles: "اختيار ملفات",
+                cancel: "إلغاء",
                 clear: "مسح",
                 close: "إغلاق",
                 collapse: "طي",
                 colorArea: "منطقة اللون",
+                confirm: "تأكيد",
+                copied: "تم النسخ",
+                copy: "نسخ",
                 decrement: "تقليل",
                 dismiss: "تجاهل",
                 done: "تم",
@@ -3960,7 +4193,10 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 previousPage: "الصفحة السابقة",
                 previousSlide: "الشريحة السابقة",
                 removeItem: "إزالة {name}",
+                resizeColumn: "تغيير عرض العمود",
                 resizePane: "تغيير حجم اللوحة",
+                selectAll: "تحديد الكل",
+                selectRow: "تحديد الصف",
                 sortedAscending: "مرتب تصاعدياً",
                 sortedDescending: "مرتب تنازلياً",
                 start: "البداية",
@@ -3971,10 +4207,14 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 back: "Zurück",
                 breadcrumb: "Brotkrümelnavigation",
                 browseFiles: "Dateien auswählen",
+                cancel: "Abbrechen",
                 clear: "Leeren",
                 close: "Schließen",
                 collapse: "Einklappen",
                 colorArea: "Farbbereich",
+                confirm: "Bestätigen",
+                copied: "Kopiert",
+                copy: "Kopieren",
                 decrement: "Verringern",
                 dismiss: "Verwerfen",
                 done: "Fertig",
@@ -3994,7 +4234,10 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 previousPage: "Vorherige Seite",
                 previousSlide: "Vorherige Folie",
                 removeItem: "{name} entfernen",
+                resizeColumn: "Spaltenbreite ändern",
                 resizePane: "Bereich skalieren",
+                selectAll: "Alle auswählen",
+                selectRow: "Zeile auswählen",
                 sortedAscending: "Aufsteigend sortiert",
                 sortedDescending: "Absteigend sortiert",
                 start: "Start",
@@ -4005,10 +4248,14 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 back: "Back",
                 breadcrumb: "Breadcrumb",
                 browseFiles: "Choose files",
+                cancel: "Cancel",
                 clear: "Clear",
                 close: "Close",
                 collapse: "Collapse",
                 colorArea: "Color area",
+                confirm: "Confirm",
+                copied: "Copied",
+                copy: "Copy",
                 decrement: "Decrease",
                 dismiss: "Dismiss",
                 done: "Done",
@@ -4028,7 +4275,10 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 previousPage: "Previous page",
                 previousSlide: "Previous slide",
                 removeItem: "Remove {name}",
+                resizeColumn: "Resize column",
                 resizePane: "Resize pane",
+                selectAll: "Select all",
+                selectRow: "Select row",
                 sortedAscending: "Sorted ascending",
                 sortedDescending: "Sorted descending",
                 start: "Start",
@@ -4039,10 +4289,14 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 back: "Atrás",
                 breadcrumb: "Ruta de navegación",
                 browseFiles: "Elegir archivos",
+                cancel: "Cancelar",
                 clear: "Borrar",
                 close: "Cerrar",
                 collapse: "Contraer",
                 colorArea: "Área de color",
+                confirm: "Confirmar",
+                copied: "Copiado",
+                copy: "Copiar",
                 decrement: "Disminuir",
                 dismiss: "Descartar",
                 done: "Listo",
@@ -4062,7 +4316,10 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 previousPage: "Página anterior",
                 previousSlide: "Diapositiva anterior",
                 removeItem: "Quitar {name}",
+                resizeColumn: "Cambiar tamaño de columna",
                 resizePane: "Redimensionar panel",
+                selectAll: "Seleccionar todo",
+                selectRow: "Seleccionar fila",
                 sortedAscending: "Orden ascendente",
                 sortedDescending: "Orden descendente",
                 start: "Inicio",
@@ -4073,10 +4330,14 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 back: "Retour",
                 breadcrumb: "Fil d'Ariane",
                 browseFiles: "Choisir des fichiers",
+                cancel: "Annuler",
                 clear: "Effacer",
                 close: "Fermer",
                 collapse: "Réduire",
                 colorArea: "Zone de couleur",
+                confirm: "Confirmer",
+                copied: "Copié",
+                copy: "Copier",
                 decrement: "Diminuer",
                 dismiss: "Ignorer",
                 done: "Terminé",
@@ -4096,7 +4357,10 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 previousPage: "Page précédente",
                 previousSlide: "Diapositive précédente",
                 removeItem: "Retirer {name}",
+                resizeColumn: "Redimensionner la colonne",
                 resizePane: "Redimensionner le panneau",
+                selectAll: "Tout sélectionner",
+                selectRow: "Sélectionner la ligne",
                 sortedAscending: "Tri croissant",
                 sortedDescending: "Tri décroissant",
                 start: "Début",
@@ -4107,10 +4371,14 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 back: "戻る",
                 breadcrumb: "パンくずリスト",
                 browseFiles: "ファイルを選択",
+                cancel: "キャンセル",
                 clear: "クリア",
                 close: "閉じる",
                 collapse: "折りたたむ",
                 colorArea: "カラー領域",
+                confirm: "確認",
+                copied: "コピーしました",
+                copy: "コピー",
                 decrement: "減らす",
                 dismiss: "閉じる",
                 done: "完了",
@@ -4130,7 +4398,10 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 previousPage: "前のページ",
                 previousSlide: "前のスライド",
                 removeItem: "{name}を削除",
+                resizeColumn: "列幅を変更",
                 resizePane: "ペインのサイズを変更",
+                selectAll: "すべて選択",
+                selectRow: "行を選択",
                 sortedAscending: "昇順で並べ替え済み",
                 sortedDescending: "降順で並べ替え済み",
                 start: "開始",
@@ -4141,10 +4412,14 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 back: "뒤로",
                 breadcrumb: "이동 경로",
                 browseFiles: "파일 선택",
+                cancel: "취소",
                 clear: "지우기",
                 close: "닫기",
                 collapse: "접기",
                 colorArea: "색상 영역",
+                confirm: "확인",
+                copied: "복사됨",
+                copy: "복사",
                 decrement: "감소",
                 dismiss: "닫기",
                 done: "완료",
@@ -4164,7 +4439,10 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 previousPage: "이전 페이지",
                 previousSlide: "이전 슬라이드",
                 removeItem: "{name} 제거",
+                resizeColumn: "열 너비 조절",
                 resizePane: "패널 크기 조절",
+                selectAll: "모두 선택",
+                selectRow: "행 선택",
                 sortedAscending: "오름차순 정렬됨",
                 sortedDescending: "내림차순 정렬됨",
                 start: "시작",
@@ -4175,10 +4453,14 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 back: "返回",
                 breadcrumb: "面包屑导航",
                 browseFiles: "选择文件",
+                cancel: "取消",
                 clear: "清除",
                 close: "关闭",
                 collapse: "折叠",
                 colorArea: "颜色区域",
+                confirm: "确认",
+                copied: "已复制",
+                copy: "复制",
                 decrement: "减少",
                 dismiss: "关闭",
                 done: "完成",
@@ -4198,7 +4480,10 @@ public enum LabelLocale: String, CaseIterable, Sendable, Equatable, Hashable {
                 previousPage: "上一页",
                 previousSlide: "上一张幻灯片",
                 removeItem: "移除 {name}",
+                resizeColumn: "调整列宽",
                 resizePane: "调整面板大小",
+                selectAll: "全选",
+                selectRow: "选择行",
                 sortedAscending: "已升序排列",
                 sortedDescending: "已降序排列",
                 start: "开始",
