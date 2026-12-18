@@ -34,18 +34,17 @@ struct ModalOverlayPresenter<OverlayContent: View>: UIViewControllerRepresentabl
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
-        let wrapped = AnyView(
-            overlayContent()
-                .environment(\.xdsTheme, theme)
-                .environment(\.xdsDefaults, defaults)
-                .environment(\.xdsLabels, labels)
-                .environment(\.colorScheme, colorScheme)
-                .environment(\.layoutDirection, layoutDirection)
-                .environment(\.xdsGlassBlurOverride, glassBlurOverride)
-                .environment(\.xdsGlassSheetCoordinator, sheetCoordinator)
-        )
-
         if isPresented {
+            let wrapped = AnyView(
+                overlayContent()
+                    .environment(\.xdsTheme, theme)
+                    .environment(\.xdsDefaults, defaults)
+                    .environment(\.xdsLabels, labels)
+                    .environment(\.colorScheme, colorScheme)
+                    .environment(\.layoutDirection, layoutDirection)
+                    .environment(\.xdsGlassBlurOverride, glassBlurOverride)
+                    .environment(\.xdsGlassSheetCoordinator, sheetCoordinator)
+            )
             if let hosting = context.coordinator.hostingController {
                 hosting.rootView = wrapped
             } else if uiViewController.view.window != nil {
